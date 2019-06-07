@@ -1,21 +1,26 @@
 <?php
 	#unificando pages/login and main.php
+	$title = $Load->WhatLink();
 	$links = array();
-	$links[3] = '#';
+	$links[1] = SERVER; 
+	$links[2] = 'Início';
+	$links[3] = '#'; 
 	$links[4] = 'Voltar aonde estava';
 	switch ($Login->IsLogged()) {
     case false:
-    	switch($link){
-    		case 'login':
-	    		$links[1] = SERVER.'signup'; 
+    	switch(LINK){
+    		case 'login': case 'login?email='.$email: 
+	    		$links[1] = SERVER.'signup';
 				$links[2] = 'Cadastrar';
-				$links[3] = SERVER.'forgot-pass'; 
+				$links[3] = SERVER.'forgot-pass';
 				$links[4] = 'Recuperar Senha';
 
-    			$title = 'Login';
-        		$message = 'Informe os dados para entrar
-			          <figure class="image is-128x128 avatar"><img class="is-rounded" src="'.$picture.'"></figure>
-			          <form method="post" action="">
+				$title = ($Load->WhatLink() != 'login') ? $Load->WhatLink('login') : $title;
+
+        		$message = '
+        			Informe os dados para entrar
+			        <figure class="image is-128x128 avatar"><img class="is-rounded" src="'.$picture.'"></figure>
+			        <form method="post" action="">
 			            <div class="field">
 			              <div class="control">
 			                <input class="input is-large" type="email" name="email" placeholder="'.$placeholder.'" value="'.$email.'" autofocus="">
@@ -30,99 +35,110 @@
 			              <label class="checkbox"><input type="checkbox">&nbsp;Lembre-me</label>
 			            </div>
 			            <input class="button is-block is-info is-large is-fullwidth" type="submit" name="signin" value="Entrar" />
-			          </form>
-			          <p class="content has-text-centered">';
-			          
+			        </form>
+			        <p class="content has-text-centered">';
+
 				if(isset($_POST['signin'])) {
-			            # Resgata variáveis do formulário
-			            $email = isset($_POST['email']) ? $_POST['email'] : '';
-			            $password = isset($_POST['password']) ? $Tables->HashStr($_POST['password']) : '';
-			            # Verifica se os campos estão vazios e exibe uma mensagem de erro
-			            if (empty($email) || empty($password)) {
-			            	$message .= 'Informe email e/ou senha.'; break;
-			            }
+					# Resgata variáveis do formulário
+					$email = isset($_POST['email']) ? $_POST['email'] : '';
+					$password = isset($_POST['password']) ? $Tables->HashStr($_POST['password']) : '';
+					
+					# Verifica se os campos estão vazios e exibe uma mensagem de erro
+					if (empty($email) || empty($password)){
+						$message .= 'Informe email e/ou senha.'; 
+						exit;
+					}
 			                        
-			            # Verificar se o usuário existe e se a senha é a mesma     
-			            $stmt = $PDO->prepare($Tables->SelectFrom(null, 'users WHERE email LIKE :email AND password LIKE :password AND status_use = 1', 0, 1));
-			            $stmt->bindParam(':email', $email);
-			            $stmt->bindParam(':password', $password);
-			            $stmt->execute();
-			            $users = $stmt->fetchAll(PDO::FETCH_ASSOC);
-			            if (count($users) <= 0) {
-			              $message .= 'Email ou senha incorretos. Deseja <strong><a href="forgot-pass?email='.$email.'">recuperar</a></strong>?'; 
-			            }
-			            # Busca os resultados e os cataloga com a variável $_SESSION
-			            $user = $users[0];
-			            $_SESSION['logged_in'] = true;    
-			            $_SESSION['id'] = $user['id_use'];
-			            $_SESSION['name'] = $user['name_use'];
-			            $Load->Link();
+			        # Verificar se o usuário existe e se a senha é a mesma     
+			        $stmt = $PDO->prepare(
+			        	$Tables->SelectFrom(null, 'users 
+			        		WHERE email = :email 
+			        		AND password = :password 
+			        		AND status_use = 1', 0, 1));
+					$stmt->bindParam(':email', $email);
+					$stmt->bindParam(':password', $password);
+					$stmt->execute();
+					$users = $stmt->fetchAll(PDO::FETCH_ASSOC);
+					if (count($users) <= 0) {
+						$message .= 'Email ou senha incorretos. Deseja <strong><a href="forgot-pass?email='.$email.'">recuperar</a></strong>?'; 
+						exit;
+					}
+			            
+					# Busca os resultados e os cataloga com a variável $_SESSION
+					$user = $users[0];
+					$_SESSION['logged_in'] = true;    
+					$_SESSION['id'] = $user['id_use'];
+					$_SESSION['name'] = $user['name_use'];
+					$Load->Link();
 			    }
 			    $message .= '</p>';
     		break;
-    		case 'forgot-pass':
-    			$links[1] = 'login'; 
+    		case 'forgot-pass': case 'forgot-pass?email='.$email: 
+    			$links[1] = SERVER.'login'; 
 		        $links[2] = 'Entrar';
-		        $links[3] = 'signup'; 
+		        $links[3] = SERVER.'signup'; 
 		        $links[4] = 'Cadastrar';
 
-    			$title = 'Recuperar';
-		        $message = 'Informe o e-mail para recuperar seu acesso
-		          <figure class="image is-128x128 avatar"><img class="is-rounded" src="'.$picture.'"></figure>
-		          <form method="post" action="">
-		            <div class="field">
-		              <div class="control">
-		                <input class="input is-large" type="email" name="email" placeholder="'.$placeholder.'" value="'.$email.'" autofocus="">
-		              </div>
-		            </div>
-		            <input class="button is-block is-info is-large is-fullwidth" type="submit" name="recover" value="Recuperar" />
-		          </form>
-		          <p class="content has-text-centered">';
+		        $title = ($Load->WhatLink() != 'forgot-pass') ? $Load->WhatLink('forgot-pass') : $title;
+		        $message = '
+		        	Informe o e-mail para recuperar seu acesso
+					<figure class="image is-128x128 avatar"><img class="is-rounded" src="'.$picture.'"></figure>
+					<form method="post" action="">
+			            <div class="field">
+			              <div class="control">
+			                <input class="input is-large" type="email" name="email" placeholder="'.$placeholder.'" value="'.$email.'" autofocus="">
+			              </div>
+			            </div>
+			            <input class="button is-block is-info is-large is-fullwidth" type="submit" name="recover" value="Recuperar" />
+					</form>
+					<p class="content has-text-centered">';
 
-		          if(isset($_POST['recover'])) {
-		            # Resgata variáveis do formulário
-		            $email = isset($_POST['email']) ? $_POST['email'] : '';
+		          	if(isset($_POST['recover'])) {
+			            # Resgata variáveis do formulário
+			            $email = isset($_POST['email']) ? $_POST['email'] : '';
 
-		            # Verifica se os campos estão vazios e exibe uma mensagem de erro
-		            if (empty($email)) {
-		              $message .= 'Informe email.'; 
-		            }
+			            # Verifica se os campos estão vazios e exibe uma mensagem de erro
+			            if (empty($email))
+							$message .= 'Informe email.';
+			            
 
-		            # Verifica se o usuário existe e exibe ou uma mensagem de erro ou vai ao cadastro
-		            $con = $PDO->prepare($Tables->SelectFrom(null, 'users WHERE email = '.$email.' AND status_use = 1')) or die ($PDO);
-		            if(count($con) == 1){
-		                $password = $Tables->HashStr($Load->RandomPass());
+		            	# Verifica se o usuário existe e exibe ou uma mensagem de erro ou vai ao cadastro
+		            	$con = $PDO->prepare(
+		            		$Tables->SelectFrom(null, 'users
+		            		 WHERE email = '.$email.' 
+		            		 AND status_use = 1')) or die ($PDO);
+		            	
+		            	if(count($con) == 1)
+		               		$password = $Tables->HashStr($Load->RandomPass());
+		               		$stmt = $PDO->prepare("UPDATE users 
+		               			SET password = :password
+		               			WHERE email = ".$email) or die ($PDO);
+		               		$stmt->bindParam(':password', $password);
+		               		$stmt->execute();
+		               		$users = $stmt->fetchAll(PDO::FETCH_ASSOC);
+			                if (count($users) <= 0)
+			                	$message .= 'Um erro aconteceu';
 
-		                $stmt = $PDO->prepare($Tables->SelectFrom(null, 'users WHERE email = '.$email.' AND password = :password AND status_use = 1'));
-		                $stmt->bindParam(':password', $password);
-		                $stmt->execute();
-		                $users = $stmt->fetchAll(PDO::FETCH_ASSOC);
-		                if (count($users) <= 0) {
-		                	$message .= 'Um erro aconteceu'; 
-		                }
-
-		                # Busca os resultados e os cataloga com a variável $_SESSION
-		                $user = $users[0];
-		                $_SESSION['logged_in'] = true;
-		                  
-		                $_SESSION['id'] = $user['id_use'];
-		                $_SESSION['name'] = $user['name_use'];
-		                $Load->Link('profile');
-		                //$password = $Tables->HashStr();
-		                //echo 'Sua nova senha é '.$password;
-		                //echo 'Sua nova senha será encaminhada por email';
-		            }
-		          }
-		          $message .= '</p>';
+			                # Busca os resultados e os cataloga com a variável $_SESSION
+			                $user = $users[0];
+			                $_SESSION['logged_in'] = true;
+			                  
+			                $_SESSION['id'] = $user['id_use'];
+			                $_SESSION['name'] = $user['name_use'];
+			                $Load->Link();
+		          	}
+		        $message .= '</p>';
     		break;
-    		case 'signup':
+    		case 'signup': case 'signup?email='.$email:
     			$links[1] = 'login'; 
 		        $links[2] = 'Entrar';
 		        $links[3] = 'forgot-pass'; 
 		        $links[4] = 'Recuperar Senha';
-				$title = 'Cadastrar';
+
+		        $title = ($Load->WhatLink() != 'signup') ? $Load->WhatLink('signup') : $title;
+
 		        $message = 'Informe os dados para cadastrar
-		            <figure class="image is-128x128 avatar"><img class="is-rounded" src="'.$Load->Gravatar().'"></figure>
+		            <figure class="image is-128x128 avatar"><img class="is-rounded" src="'.$picture.'"></figure>
 		            <form method="post" action="">
 						<div class="field">
 			                <div class="control">
@@ -131,7 +147,7 @@
 		              	</div>
 		              	<div class="field">
 			                <div class="control">
-			                	<input class="input is-large" type="email" name="email" placeholder="'.$email.'" autofocus="">
+			                	<input class="input is-large" type="email" name="email" placeholder="'.$placeholder.'" value="'.$placeholder.'" autofocus="">
 			                </div>
 		              	</div>
 		              	<div class="field">
@@ -142,6 +158,11 @@
 		              	<div class="field">
 			                <div class="control">
 			                  <input class="input is-large" type="password" name="password_conf" placeholder="'.$password_conf.'" autofocus="">
+			                </div>
+		              	</div>
+		              	<div class="field">
+			                <div class="control">
+			                  <input class="input is-large" type="date" name="birthday_date" placeholder="'.date('Y-m-d', strtotime(TODAY)).'" autofocus="">
 			                </div>
 		              	</div>
 		              	<div class="field">
@@ -182,32 +203,41 @@
 			        	$birthday_date = isset($_POST['birthday_date']) ? $_POST['birthday_date'] : '';
 
 			        	# Verifica se os campos estão vazios e exibe uma mensagem de erro
-			        	if (empty($name_use) || empty($password) || empty($password_conf) || empty($email) || empty($cep) || empty($birthday_date))
+			        	if (empty($name_use) || empty($password) || empty($password_conf) || empty($email) || empty($cep) || empty($birthday_date)){
 			          		$message .= 'Informe o email e a senha.<br/>';
+			          		exit;
+			        	}
 
-			        	if($password != $password_conf)
+			        	if($password != $password_conf){
 			          		$message .= 'As duas senhas não conferem.<br/>';
+			          		exit;
+			        	}
 
 			        	# Verifica se o usuário existe e exibe ou uma mensagem de erro ou vai ao cadastro
-			        	$stmt = $PDO->prepare($Tables->SelectFrom(null, 'users WHERE email LIKE :email AND status_use = 1', 0, 1));
+			        	$stmt = $PDO->prepare($Tables->SelectFrom(null, 'users WHERE email = :email AND status_use = 1', 0, 1));
 			            $stmt->bindParam(':email', $email);
 			            $stmt->execute();
 			            $con = $stmt->fetchAll(PDO::FETCH_ASSOC);
-			         	if(count($con) == 1)
-			          		$message .= 'E-mail já existe. 
+			         	if(count($con) == 1){
+			         		$message .= '
+			          		E-mail já existe. 
 			          		Deseja <strong><a href="forgot-pass?email='.$email.'">recuperar sua senha</a></strong> 
-			          		ou <strong><a href="login?email='.$email.'">fazer login</a></strong>?<br/>'; 
-			          
+			          		ou <strong><a href="login?email='.$email.'">fazer login</a></strong>?<br/>';
+			          		exit;
+			         	}
+			          		
 			          	# Gerar a critografia da senha
 			          	$password = $Tables->HashStr($password);
 			          	$photo = $Load->Gravatar($email);
+			          	$status_use = '1';
+			          	$signup_date = date('Y-m-d', strtotime(TODAY));
 
 			          	$stmt = $PDO->prepare("
 			          		INSERT INTO users (type_use, status_use, signup_date, name_use, login, password, email, photo, cep, birthday_date) 
 			          		VALUES (:type_use, :status_use, :signup_date, :name_use, :login, :password, :email, :photo, :cep, :birthday_date)");
 			          	$stmt->bindParam(':type_use', $type_use);
-			          	$stmt->bindParam(':status_use', 1);
-			          	$stmt->bindParam(':signup_date', TODAY);
+			          	$stmt->bindParam(':status_use', $status_use);
+			          	$stmt->bindParam(':signup_date', $signup_date);
 			          	$stmt->bindParam(':name_use', $name_use);
 			          	$stmt->bindParam(':login', $login);
 			          	$stmt->bindParam(':password', $password);
@@ -216,10 +246,12 @@
 			          	$stmt->bindParam(':cep', $cep);
 			          	$stmt->bindParam(':birthday_date', $birthday_date);
 			          	$result = $stmt->execute();
-			          	if ($result)
-			            	$users = $stmt->fetchAll(PDO::FETCH_ASSOC);
-				            if (count($users) <= 0)
-				               $message .= 'Ops, houve um erro aqui.<br/>';
+			          	if ($result){
+			          		$users = $stmt->fetchAll(PDO::FETCH_ASSOC);
+				            if (count($users) <= 0){
+				               	$message .= 'Ops, houve um erro aqui.<br/>';
+				               	exit;
+				            }
 				            # Busca os resultados e os cataloga com a variável $_SESSION
 				            $user = $users[0];
 				            $_SESSION['logged_in'] = true;
@@ -227,6 +259,7 @@
 				            $_SESSION['name'] = $user['name_use'];
 				            #redireciona para a página de início
 				            $Load->Link();
+			          	}
 			        }
 			    $message .= '</p>';
     		break;
@@ -255,10 +288,6 @@
 	    	case 'login': case 'forgot-pass': case 'signup':
 		        $title = 'Ops';
 		        $message = 'Sessão já inicializada';
-		        $links[1] = SERVER; 
-		        $links[2] = 'Início';
-		        $links[3] = '#'; 
-		        $links[4] = 'Voltar aonde estava';
 		        include('models/ops.php');
 		    break;
 		    case 'change':
@@ -266,32 +295,33 @@
 					$res = '';
 					$table = (isset($_GET['t'])) ? $_GET['t'] : '';
 					$id = (isset($_GET['id'])) ? $_GET['id'] : '';
-					if(!$table || !$id){
+					if(!$table || !$id)
 						$title = 'Ops';
 						$message = 'Houve problemas durante a sua requisição.';
-						$links[1] = SERVER; $links[2] = 'Início';
 						include('models/ops.php');
-      				} else {
-      					$id_table = $Tables->Found_Item('id', $table);
-						$status_table = $Tables->Found_Item('status', $table);
-						$query = $PDO->query($Tables->SelectFrom($status_table, $table.' WHERE '.$id_table.' = '.$id)) or die ($PDO);
-						while($row = $query->fetch(PDO::FETCH_OBJ)){
-							$sql = 'UPDATE '.$table;
-							switch ($row->$status_table) {
-								case 1: $sql .= 'SET '.$status_table = '2'; break; #desativa
-								case 2: $sql .= 'SET '.$status_table = '1'; break; #ativa
-							}
-							$sql .= ' WHERE '.$id_table.' = '.$id;
+
+      				$id_table = $Tables->Found_Item('id', $table);
+					$status_table = $Tables->Found_Item('status', $table);
+					$query = $PDO->query($Tables->SelectFrom($status_table, $table.' WHERE '.$id_table.' = '.$id)) or die ($PDO);
+					while($row = $query->fetch(PDO::FETCH_OBJ)){
+						$sql = 'UPDATE '.$table;
+						switch ($row->$status_table) {
+							case 1: 
+								$sql .= 'SET '.$status_table = '2'; 
+							break; #desativa
+							case 2: 
+								$sql .= 'SET '.$status_table = '1'; 
+							break; #ativa
 						}
-						$stmt = $PDO->prepare($sql);
-						$result = $stmt->execute();
-			    		if ($result){
-			    			$res = 'Alterado com sucesso.';
-			    		} else {
-			    			$res = 'Um erro ocorreu.';
-			    		}
-			    		include('models/sample-page.php');
-      				}
+						$sql .= ' WHERE '.$id_table.' = '.$id;
+					}
+					$stmt = $PDO->prepare($sql);
+					$result = $stmt->execute();
+			    	if ($result)
+			    		$res = 'Alterado com sucesso.';
+			    	else 
+			    		$res = 'Um erro ocorreu.';
+			    	include('models/sample-page.php');
 			break;
 			case 'classroom':
 					switch ($Load->IsUserTheseType()) {
@@ -301,14 +331,15 @@
 							AND students.id_use = users.id_use AND users.id_use = '.$_SESSION['id'];
 						break;
 						
-						case false:
+						case false: default:
 							$id = (isset($_GET['id'])) ? $_GET['id'] : '';
 							if(!$id){
 								$title = 'Ops';
 								$message = 'Houve problemas durante a sua requisição.';
 								$links[1] = SERVER; $links[2] = 'Início';
 								include('models/ops.php');
-	      					} else $script .= ', courses WHERE '.$link.'.id_cou = courses.id_cou AND id_cla = '.$id;
+	      					} else 
+	      						$script .= ', courses WHERE '.$link.'.id_cou = courses.id_cou AND id_cla = '.$id;
 	      				break;
 					}
 					$con = $PDO->query($Tables->SelectFrom(null, $script)) or die($PDO);
