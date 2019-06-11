@@ -1,11 +1,11 @@
 -- phpMyAdmin SQL Dump
--- version 4.7.9
+-- version 4.7.4
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1:3306
--- Generation Time: Apr 30, 2019 at 04:04 AM
--- Server version: 5.7.21
--- PHP Version: 7.0.29
+-- Generation Time: 11-Jun-2019 às 23:13
+-- Versão do servidor: 5.7.19
+-- PHP Version: 7.1.9
 
 SET SQL_MODE = "NO_AUTO_VALUE_ON_ZERO";
 SET AUTOCOMMIT = 0;
@@ -19,13 +19,13 @@ SET time_zone = "+00:00";
 /*!40101 SET NAMES utf8mb4 */;
 
 --
--- Database: `clcmo_sys_rapida`
+-- Database: `sys_rapida_etec`
 --
 
 -- --------------------------------------------------------
 
 --
--- Table structure for table `classroom`
+-- Estrutura da tabela `classroom`
 --
 
 DROP TABLE IF EXISTS `classroom`;
@@ -39,19 +39,12 @@ CREATE TABLE IF NOT EXISTS `classroom` (
   `total_semesters` int(11) NOT NULL,
   PRIMARY KEY (`id_cla`),
   KEY `fk_cla_cou` (`id_cou`)
-) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=latin1;
-
---
--- Dumping data for table `classroom`
---
-
-INSERT INTO `classroom` (`id_cla`, `start_semester`, `start_year`, `id_cou`, `status_cla`, `start_date`, `total_semesters`) VALUES
-(1, 1, 2019, 1, 1, '2019-02-07 07:40:00', 6);
+) ENGINE=MyISAM DEFAULT CHARSET=latin1;
 
 -- --------------------------------------------------------
 
 --
--- Table structure for table `coordinators`
+-- Estrutura da tabela `coordinators`
 --
 
 DROP TABLE IF EXISTS `coordinators`;
@@ -62,12 +55,12 @@ CREATE TABLE IF NOT EXISTS `coordinators` (
   PRIMARY KEY (`id_coo`),
   KEY `fk_coo_tea` (`id_use`),
   KEY `fk_coo_cur` (`id_cur`)
-) ENGINE=InnoDB DEFAULT CHARSET=latin1;
+) ENGINE=MyISAM DEFAULT CHARSET=latin1;
 
 -- --------------------------------------------------------
 
 --
--- Table structure for table `courses`
+-- Estrutura da tabela `courses`
 --
 
 DROP TABLE IF EXISTS `courses`;
@@ -78,30 +71,12 @@ CREATE TABLE IF NOT EXISTS `courses` (
   `type_cou` int(1) NOT NULL DEFAULT '1',
   `period` varchar(1) NOT NULL,
   PRIMARY KEY (`id_cou`)
-) ENGINE=InnoDB AUTO_INCREMENT=14 DEFAULT CHARSET=latin1;
-
---
--- Dumping data for table `courses`
---
-
-INSERT INTO `courses` (`id_cou`, `name_cou`, `status_cou`, `type_cou`, `period`) VALUES
-(1, 'Ensino Médio e Administração', 1, 1, 'I'),
-(2, 'Ensino Médio e Logistica', 1, 1, 'I'),
-(3, 'Ensino Médio e Contabilidade', 1, 1, 'I'),
-(4, 'Desenvolvimento de Sistemas', 1, 2, 'N'),
-(5, 'Recursos Humanos', 1, 2, 'T'),
-(6, 'Enfermagem', 1, 2, 'T'),
-(8, 'Segurança do Trabalho', 1, 2, 'N'),
-(9, 'Jogos Digitais', 2, 2, 'N'),
-(10, 'Paleontologia', 2, 2, 'T'),
-(11, 'Culinária', 2, 2, 'T'),
-(12, 'Informática', 2, 2, 'N'),
-(13, 'Ensino Médio e Ciências Contábeis', 1, 1, 'I');
+) ENGINE=MyISAM DEFAULT CHARSET=latin1;
 
 -- --------------------------------------------------------
 
 --
--- Table structure for table `directors`
+-- Estrutura da tabela `directors`
 --
 
 DROP TABLE IF EXISTS `directors`;
@@ -111,12 +86,12 @@ CREATE TABLE IF NOT EXISTS `directors` (
   `id_use` int(11) NOT NULL,
   PRIMARY KEY (`id_dir`),
   KEY `fk_dir_use` (`id_use`)
-) ENGINE=InnoDB DEFAULT CHARSET=latin1;
+) ENGINE=MyISAM DEFAULT CHARSET=latin1;
 
 -- --------------------------------------------------------
 
 --
--- Table structure for table `disciplines`
+-- Estrutura da tabela `disciplines`
 --
 
 DROP TABLE IF EXISTS `disciplines`;
@@ -132,19 +107,12 @@ CREATE TABLE IF NOT EXISTS `disciplines` (
   PRIMARY KEY (`id_dis`),
   KEY `fk_dis_cou` (`id_cou`),
   KEY `fk_dis_tea` (`id_tea`)
-) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=latin1;
-
---
--- Dumping data for table `disciplines`
---
-
-INSERT INTO `disciplines` (`id_dis`, `name_dis`, `id_cou`, `id_tea`, `classroom`, `time_start`, `time_end`, `status_dis`) VALUES
-(1, 'Teorias da Administração I', 1, 1, 'Sala 1', '07:40:00', '09:15:00', 1);
+) ENGINE=MyISAM DEFAULT CHARSET=latin1;
 
 -- --------------------------------------------------------
 
 --
--- Table structure for table `employees`
+-- Estrutura da tabela `employees`
 --
 
 DROP TABLE IF EXISTS `employees`;
@@ -155,19 +123,12 @@ CREATE TABLE IF NOT EXISTS `employees` (
   `status_emp` int(1) NOT NULL DEFAULT '1',
   PRIMARY KEY (`id_emp`),
   KEY `fk_emp_use` (`id_use`)
-) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=latin1;
-
---
--- Dumping data for table `employees`
---
-
-INSERT INTO `employees` (`id_emp`, `area_emp`, `id_use`, `status_emp`) VALUES
-(1, 'Informática', 1, 1);
+) ENGINE=MyISAM DEFAULT CHARSET=latin1;
 
 -- --------------------------------------------------------
 
 --
--- Table structure for table `historic`
+-- Estrutura da tabela `historic`
 --
 
 DROP TABLE IF EXISTS `historic`;
@@ -187,12 +148,12 @@ CREATE TABLE IF NOT EXISTS `historic` (
   PRIMARY KEY (`id_his`),
   KEY `fk_his_stu` (`id_stu`),
   KEY `fk_his_dis` (`id_dis`)
-) ENGINE=InnoDB DEFAULT CHARSET=latin1;
+) ENGINE=MyISAM DEFAULT CHARSET=latin1;
 
 -- --------------------------------------------------------
 
 --
--- Table structure for table `notifies`
+-- Estrutura da tabela `notifies`
 --
 
 DROP TABLE IF EXISTS `notifies`;
@@ -205,24 +166,21 @@ CREATE TABLE IF NOT EXISTS `notifies` (
   `status_not` int(1) NOT NULL DEFAULT '1',
   PRIMARY KEY (`id_not`),
   KEY `fk_not_use` (`id_use`)
-) ENGINE=InnoDB AUTO_INCREMENT=7 DEFAULT CHARSET=latin1;
+) ENGINE=MyISAM AUTO_INCREMENT=4 DEFAULT CHARSET=latin1;
 
 --
--- Dumping data for table `notifies`
+-- Extraindo dados da tabela `notifies`
 --
 
 INSERT INTO `notifies` (`id_not`, `name_not`, `type_not`, `id_use`, `date_not`, `status_not`) VALUES
-(1, 'Declaração de Matrícula', 1, 1, '2019-02-05 19:50:00', 1),
-(2, 'Declaração de Matrícula', 1, 1, '2019-02-05 19:50:00', 1),
-(3, 'Passe PEC', 1, 1, '2019-03-14 20:52:25', 1),
-(4, 'Passe PEC', 1, 1, '2019-03-14 20:52:37', 1),
-(5, 'Passe BOM', 1, 1, '2019-03-14 20:54:22', 1),
-(6, 'Passe BOM', 1, 1, '2019-03-14 21:39:43', 1);
+(1, 'Cartão BOM e Bilhete Único', 1, 1, '2019-06-11 23:02:21', 1),
+(2, 'Ajuste de Matrícula para Aluna', 3, 1, '2019-06-11 23:03:18', 1),
+(3, 'Solicitação de Histórico para Aluno', 6, 1, '2019-06-11 23:04:10', 1);
 
 -- --------------------------------------------------------
 
 --
--- Table structure for table `parents`
+-- Estrutura da tabela `parents`
 --
 
 DROP TABLE IF EXISTS `parents`;
@@ -235,12 +193,12 @@ CREATE TABLE IF NOT EXISTS `parents` (
   `phone_par` varchar(10) NOT NULL,
   PRIMARY KEY (`id_par`),
   KEY `fk_par_stu` (`id_stu`)
-) ENGINE=InnoDB DEFAULT CHARSET=latin1;
+) ENGINE=MyISAM DEFAULT CHARSET=latin1;
 
 -- --------------------------------------------------------
 
 --
--- Table structure for table `students`
+-- Estrutura da tabela `students`
 --
 
 DROP TABLE IF EXISTS `students`;
@@ -251,21 +209,12 @@ CREATE TABLE IF NOT EXISTS `students` (
   PRIMARY KEY (`id_stu`),
   KEY `fk_stu_use` (`id_use`),
   KEY `fk_stu_cla` (`id_cla`)
-) ENGINE=InnoDB AUTO_INCREMENT=4 DEFAULT CHARSET=latin1;
-
---
--- Dumping data for table `students`
---
-
-INSERT INTO `students` (`id_stu`, `id_use`, `id_cla`) VALUES
-(1, 2, 1),
-(2, 3, 1),
-(3, 5, 1);
+) ENGINE=MyISAM DEFAULT CHARSET=latin1;
 
 -- --------------------------------------------------------
 
 --
--- Table structure for table `teachers`
+-- Estrutura da tabela `teachers`
 --
 
 DROP TABLE IF EXISTS `teachers`;
@@ -276,19 +225,12 @@ CREATE TABLE IF NOT EXISTS `teachers` (
   `status_tea` int(1) NOT NULL,
   PRIMARY KEY (`id_tea`),
   KEY `fk_tea_use` (`id_use`)
-) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=latin1;
-
---
--- Dumping data for table `teachers`
---
-
-INSERT INTO `teachers` (`id_tea`, `id_use`, `area_tea`, `status_tea`) VALUES
-(1, 4, 'Administração', 1);
+) ENGINE=MyISAM DEFAULT CHARSET=latin1;
 
 -- --------------------------------------------------------
 
 --
--- Table structure for table `users`
+-- Estrutura da tabela `users`
 --
 
 DROP TABLE IF EXISTS `users`;
@@ -296,12 +238,12 @@ CREATE TABLE IF NOT EXISTS `users` (
   `id_use` int(11) NOT NULL AUTO_INCREMENT,
   `type_use` int(1) NOT NULL DEFAULT '1',
   `status_use` int(1) NOT NULL DEFAULT '1',
-  `signup_date` datetime NOT NULL,
+  `signup_date` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
   `name_use` varchar(50) NOT NULL,
   `login` varchar(25) NOT NULL,
   `password` varchar(40) NOT NULL,
   `email` varchar(100) NOT NULL,
-  `photo` varchar(50) DEFAULT NULL,
+  `photo` varchar(255) DEFAULT NULL,
   `cep` varchar(9) DEFAULT NULL,
   `address` varchar(200) DEFAULT NULL,
   `number` int(11) DEFAULT NULL,
@@ -315,73 +257,15 @@ CREATE TABLE IF NOT EXISTS `users` (
   PRIMARY KEY (`id_use`),
   UNIQUE KEY `login` (`login`),
   KEY `nivel` (`type_use`)
-) ENGINE=InnoDB AUTO_INCREMENT=6 DEFAULT CHARSET=latin1;
+) ENGINE=MyISAM AUTO_INCREMENT=3 DEFAULT CHARSET=latin1;
 
 --
--- Dumping data for table `users`
+-- Extraindo dados da tabela `users`
 --
 
 INSERT INTO `users` (`id_use`, `type_use`, `status_use`, `signup_date`, `name_use`, `login`, `password`, `email`, `photo`, `cep`, `address`, `number`, `neighborhood`, `city`, `state`, `rg`, `cpf`, `phone`, `birthday_date`) VALUES
-(1, 3, 1, '2019-03-11 19:40:00', 'Administrador Teste', 'admin', 'a69681bcf334ae130217fea4505fd3c994f5683f', 'admin@demo.com.br', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL),
-(2, 5, 1, '2019-03-11 19:40:00', 'Usuário Teste', 'demo', 'a69681bcf334ae130217fea4505fd3c994f5683f', 'demo@demo.com.br', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL),
-(3, 5, 1, '2019-03-11 19:40:00', 'Rosana Yuri', 'rosana_yuri', 'a69681bcf334ae130217fea4505fd3c994f5683f', 'rosana@demo.com.br', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL),
-(4, 4, 1, '2019-03-11 19:40:00', 'Anderson Silva', 'prof_anderson', 'a69681bcf334ae130217fea4505fd3c994f5683f', 'anderson@demo.com.br', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL),
-(5, 5, 1, '2019-03-11 19:40:00', 'Camila Leite', 'clcmo', 'a69681bcf334ae130217fea4505fd3c994f5683f', 'camila.leite.oliveira@gmail.com', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL);
-
---
--- Constraints for dumped tables
---
-
---
--- Constraints for table `classroom`
---
-ALTER TABLE `classroom`
-  ADD CONSTRAINT `classroom_ibfk_1` FOREIGN KEY (`id_cou`) REFERENCES `courses` (`id_cou`);
-
---
--- Constraints for table `disciplines`
---
-ALTER TABLE `disciplines`
-  ADD CONSTRAINT `disciplines_ibfk_1` FOREIGN KEY (`id_cou`) REFERENCES `courses` (`id_cou`),
-  ADD CONSTRAINT `disciplines_ibfk_2` FOREIGN KEY (`id_tea`) REFERENCES `teachers` (`id_tea`);
-
---
--- Constraints for table `employees`
---
-ALTER TABLE `employees`
-  ADD CONSTRAINT `employees_ibfk_1` FOREIGN KEY (`id_use`) REFERENCES `users` (`id_use`);
-
---
--- Constraints for table `historic`
---
-ALTER TABLE `historic`
-  ADD CONSTRAINT `historic_ibfk_1` FOREIGN KEY (`id_stu`) REFERENCES `students` (`id_stu`),
-  ADD CONSTRAINT `historic_ibfk_2` FOREIGN KEY (`id_dis`) REFERENCES `disciplines` (`id_dis`);
-
---
--- Constraints for table `notifies`
---
-ALTER TABLE `notifies`
-  ADD CONSTRAINT `notifies_ibfk_1` FOREIGN KEY (`id_use`) REFERENCES `users` (`id_use`);
-
---
--- Constraints for table `parents`
---
-ALTER TABLE `parents`
-  ADD CONSTRAINT `parents_ibfk_1` FOREIGN KEY (`id_stu`) REFERENCES `students` (`id_stu`);
-
---
--- Constraints for table `students`
---
-ALTER TABLE `students`
-  ADD CONSTRAINT `students_ibfk_1` FOREIGN KEY (`id_use`) REFERENCES `users` (`id_use`),
-  ADD CONSTRAINT `students_ibfk_2` FOREIGN KEY (`id_cla`) REFERENCES `classroom` (`id_cla`);
-
---
--- Constraints for table `teachers`
---
-ALTER TABLE `teachers`
-  ADD CONSTRAINT `teachers_ibfk_1` FOREIGN KEY (`id_use`) REFERENCES `users` (`id_use`);
+(1, 3, 1, '2019-06-11 00:00:00', 'Camila', 'camila_01', 'a69681bcf334ae130217fea4505fd3c994f5683f', 'camila.leite.oliveira@gmail.com', 'https://www.gravatar.com/avatar/e15849db97f066881fbb4a22f28f0d30?s=240&d=mp&r=g', '06384000', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, '1994-03-26'),
+(2, 3, 1, '2019-06-11 00:00:00', 'TI', 'ti_02', 'a69681bcf334ae130217fea4505fd3c994f5683f', 'e245ti@cps.sp.gov.br', 'https://www.gravatar.com/avatar/39f2e54807fc8fa4e93ba001dd96bce5?s=240&d=mp&r=g', '03562050', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, '1987-02-21');
 COMMIT;
 
 /*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
