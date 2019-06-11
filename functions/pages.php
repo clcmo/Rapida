@@ -136,13 +136,14 @@
 		        $links[4] = 'Recuperar Senha';
 
 		        $title = ($Load->WhatLink() != 'signup') ? $Load->WhatLink('signup') : $title;
+		        $name_use = ($email) ? substr($email, 0, strlen(strstr($email, '@'))) : '';
 
 		        $message = 'Informe os dados para cadastrar
 		            <figure class="image is-128x128 avatar"><img class="is-rounded" src="'.$picture.'"></figure>
 		            <form method="post" action="">
 						<div class="field">
 			                <div class="control">
-			                	<input class="input is-large" type="text" name="name_use" placeholder="Seu Nome" autofocus="">
+			                	<input class="input is-large" type="text" name="name_use" placeholder="'.$name_use.'" value="'.$name_use.'" autofocus="">
 			                </div>
 		              	</div>
 		              	<div class="field">
@@ -195,7 +196,7 @@
 			        	# Resgata variáveis do formulário
 			        	$type_use = isset($_POST['type_use']) ? $_POST['type_use'] : '';
 			        	$name_use = isset($_POST['name_use']) ? $_POST['name_use'] : '';
-			        	$login = isset($_POST['login']) ? $_POST['login'] : strstr($name_use, ' ');
+			        	$login = strstr($name_use, ' ');
 			        	$password = isset($_POST['password']) ? $_POST['password'] : '';
 			        	$password_conf = isset($_POST['password_conf']) ? $_POST['password_conf'] : '';
 			        	$email = isset($_POST['email']) ? $_POST['email'] : '';
@@ -230,22 +231,24 @@
 			          	$password = $Tables->HashStr($password);
 			          	$photo = $Load->Gravatar($email);
 			          	$status_use = '1';
-			          	$signup_date = date('Y-m-d', strtotime(TODAY));
+			          	$signup_date = date('Y-m-d H:i:s', strtotime(TODAY));
 
 			          	$stmt = $PDO->prepare("
 			          		INSERT INTO users (type_use, status_use, signup_date, name_use, login, password, email, photo, cep, birthday_date) 
 			          		VALUES (:type_use, :status_use, :signup_date, :name_use, :login, :password, :email, :photo, :cep, :birthday_date)");
-			          	$stmt->bindParam(':type_use', $type_use);
-			          	$stmt->bindParam(':status_use', $status_use);
-			          	$stmt->bindParam(':signup_date', $signup_date);
-			          	$stmt->bindParam(':name_use', $name_use);
-			          	$stmt->bindParam(':login', $login);
-			          	$stmt->bindParam(':password', $password);
-			          	$stmt->bindParam(':email', $email);
-			          	$stmt->bindParam(':photo', $photo);
-			          	$stmt->bindParam(':cep', $cep);
-			          	$stmt->bindParam(':birthday_date', $birthday_date);
+			          	
+						$stmt->bindParam(':type_use', $type_use, PDO::PARAM_STR);
+			          	$stmt->bindParam(':status_use', $status_use, PDO::PARAM_STR);
+			          	$stmt->bindParam(':signup_date', $signup_date, PDO::PARAM_STR);
+			          	$stmt->bindParam(':name_use', $name_use, PDO::PARAM_STR);
+			          	$stmt->bindParam(':login', $login, PDO::PARAM_STR);
+			          	$stmt->bindParam(':password', $password, PDO::PARAM_STR);
+			          	$stmt->bindParam(':email', $email, PDO::PARAM_STR);
+			          	$stmt->bindParam(':photo', $photo, PDO::PARAM_STR);
+			          	$stmt->bindParam(':cep', $cep, PDO::PARAM_STR);
+			          	$stmt->bindParam(':birthday_date', $birthday_date, PDO::PARAM_STR);			          	
 			          	$result = $stmt->execute();
+
 			          	if ($result){
 			          		$users = $stmt->fetchAll(PDO::FETCH_ASSOC);
 				            if (count($users) <= 0){
@@ -259,6 +262,8 @@
 				            $_SESSION['name'] = $user['name_use'];
 				            #redireciona para a página de início
 				            $Load->Link();
+			          	} else {
+			          		print_r($stmt->errorInfo());
 			          	}
 			        }
 			    $message .= '</p>';
@@ -417,10 +422,6 @@
         	case 'events':
         	break;
 			case 'employees': case 'students': case 'teachers': case 'directors' : case 'coordinators': 
-					$con = $PDO->query($Tables->SelectFrom(null, $link.', users WHERE '.$link.'.id_use = users.id_use')) or die ($PDO);
-					while($row = $con->fetch(PDO::FETCH_OBJ)){
-					}
-			break;
 			case 'historic': case 'schedule-grid': case 'reserve': include('models/sample-page.php'); break;
 			case 'notifies':
 					$con = $PDO->query($Tables->SelectFrom('name_use, type_use','users WHERE id_use LIKE '.$_SESSION['id'].' AND status_use = 1')) or die ($PDO);

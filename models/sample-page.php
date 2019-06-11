@@ -553,6 +553,9 @@
 				case 'notifies':
 					echo $Navegation->HeroMessage().'<hr/>';
 				break;
+				case 'employees': case 'students': case 'teachers': case 'directors' : case 'coordinators': 
+					$Pages->LoadArticlePage();
+				break;
 				default:
 				break;
 			}
