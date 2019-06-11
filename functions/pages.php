@@ -231,7 +231,7 @@
 			          	$password = $Tables->HashStr($password);
 			          	$photo = $Load->Gravatar($email);
 			          	$status_use = '1';
-			          	$signup_date = date('Y-m-d H:i:s', strtotime(TODAY));
+			          	#$signup_date = date('Y-m-d H:i:s', strtotime(TODAY));
 
 			          	$stmt = $PDO->prepare("
 			          		INSERT INTO users (type_use, status_use, signup_date, name_use, login, password, email, photo, cep, birthday_date) 
@@ -239,7 +239,7 @@
 			          	
 						$stmt->bindParam(':type_use', $type_use, PDO::PARAM_STR);
 			          	$stmt->bindParam(':status_use', $status_use, PDO::PARAM_STR);
-			          	$stmt->bindParam(':signup_date', $signup_date, PDO::PARAM_STR);
+			          	#$stmt->bindParam(':signup_date', $signup_date, PDO::PARAM_STR);
 			          	$stmt->bindParam(':name_use', $name_use, PDO::PARAM_STR);
 			          	$stmt->bindParam(':login', $login, PDO::PARAM_STR);
 			          	$stmt->bindParam(':password', $password, PDO::PARAM_STR);
