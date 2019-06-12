@@ -136,26 +136,37 @@
 			$Login = new Login;
 			$PDO = $Load->DataBase();
 			switch ($Login->IsLogged()) {
-				case false: $email = (isset($_GET['email'])) ? $_GET['email'] : $email; break;
-				default: break;
+				case false: 
+					$email = (isset($_GET['email'])) ? $_GET['email'] : $email; 
+				break;
+				case true:
+					switch (LINK) {
+						case 'classroom':
+							$con = $PDO->query($Tables->SelectFrom(null, 'students, users WHERE students.id_use = users.id_use')) or die ($PDO);
+							while($row = $con->fetch(PDO::FETCH_OBJ)) {
+								$email = $row->email;
+								$photo = strstr(isset($row->photo), 'gravatar.com') ? $row->photo : isset($row->photo) ? 'uploads/'.$row->photo : '';
+							}
+						break;
+						case 'employees': case 'teachers': case 'students':
+							$con = $PDO->query($Tables->SelectFrom($Tables->Found_Item('id', LINK).' AS id', LINK.', users WHERE '.LINK.'.id_use = users.id_use')) or die ($PDO);
+							while($row = $con->fetch(PDO::FETCH_OBJ)) {
+								$email = $row->email;
+								$photo = strstr(isset($row->photo), 'gravatar.com') ? $row->photo : isset($row->photo) ? 'uploads/'.$row->photo : '';
+							}
+						break;
+						case 'profile': case 'profile?id='.$_GET['id']:
+							$id = (LINK == 'profile?id='.$_GET['id']) ? $_GET['id'] : $_SESSION['id'];
+							$con = $PDO->query($Tables->SelectFrom(null, 'users WHERE id_use = '.$id)) or die ($PDO);
+							while($row = $con->fetch(PDO::FETCH_OBJ)) {
+								$email = $row->email;
+								$photo = strstr(isset($row->photo), 'gravatar.com') ? $row->photo : isset($row->photo) ? 'uploads/'.$row->photo : '';
+							}
+						break;
+					}
+				break;
 			}
-			$con = '';
-			#$id = (isset($_GET['id'])) ? $_GET['id'] : $_SESSION['id'];
-			switch (LINK) {
-				case 'classroom':
-					$con = $PDO->query($Tables->SelectFrom(null, 'students, users WHERE students.id_use = users.id_use')) or die ($PDO);
-				break;
-				case 'employees': case 'teachers': case 'students':
-					$con = $PDO->query($Tables->SelectFrom($Tables->Found_Item('id', LINK).' AS id', LINK.', users WHERE '.LINK.'.id_use = users.id_use')) or die ($PDO);
-				break;
-				case 'profile':
-					#$con = $PDO->query($Tables->SelectFrom(null, 'users WHERE id_use = '.$id)) or die ($PDO);
-				break;
-			}
-			#while($row = $con->fetch(PDO::FETCH_OBJ)) {
-			#	$email = $row->email;
-			#	$photo = isset($row->photo) ? 'uploads/'.$row->photo : '';
-			#}
+			
 			if(!$photo){
 				$url = 'https://www.gravatar.com/avatar/';
 			    $url .= md5(strtolower(trim($email)));
@@ -280,7 +291,7 @@
 		        							<!--<a class="dropdown-item " href="'.SERVER.'schedule-grid">'.$Load->WhatLink('schedule-grid').'</a>-->
 		        						</div>
 		        					</div>
-									<!--<a class="navbar-item" href="'.SERVER.'events"><i class="fas fa-graduation-cap"></i>&nbsp;'.$Load->WhatLink('events').'</a>-->';
+									<a class="navbar-item" href="'.SERVER.'reserve"><i class="fas fa-graduation-cap"></i>&nbsp;'.$Load->WhatLink('reserve').'</a>';
 							break;
 												
 							case 4:
@@ -576,7 +587,8 @@
 				break;
 
 				case 'reserve':
-					$th = '<th></th><th>Data</th><th>Laboratório</th>';
+					$th = '<th></th><th>Data</th><th>Laboratório</th><th>Início</th><th>Término</th>';
+					#$script .= 'ORDER BY '.$link.'.day_class';
 				break;
 				case 'users':
 					$th = '<th></th><th>Nome</th><th>Tipo do Usuário</th><th></th>';
@@ -679,9 +691,11 @@
 												case 6: $day = 'Sábado'; break;
 												case 7: $day = 'Domingo';  break;
 											}
-								    		$col_1 = $col_4 = $col_5 = '';
+								    		$col_1 = '';
 								    		$col_2 = $day;
 								    		$col_3 = $row->classroom;
+								    		$col_4 = date('H:i:s',strtotime($row->time_start));
+								    		$col_5 = date('H:i:s',strtotime($row->time_end));
 								    	break;
 								    	case 'users':
 								    		$col_1 = '<a href="'.SERVER.'profile?id='.$row->id_use.'" class="button is-link is-small"><i class="fas fa-pencil-alt"></i></a>';
