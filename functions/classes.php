@@ -574,6 +574,10 @@
 					$th = '<th></th><th>Titulo</th><th>Tipo da Notificação</th><th>Nome do Usuário</th>';
 					$icon = '<i class="fas fa-bell"></i>';
 				break;
+
+				case 'reserve':
+					$th = '<th></th><th>Data</th><th>Laboratório</th>';
+				break;
 				case 'users':
 					$th = '<th></th><th>Nome</th><th>Tipo do Usuário</th><th></th>';
 					$icon = '<i class="fas fa-users"></i>';
@@ -663,6 +667,21 @@
 													break;
 												}
 												$col_5 = '';
+								    	break;
+
+								    	case 'reserve':
+								    		switch ($row->day_class) {				
+												case 1: $day = 'Segunda';  break;
+												case 2: $day = 'Terça';  break;
+												case 3: $day = 'Quarta';  break;
+												case 4: $day = 'Quinta'; break;
+												case 5: $day = 'Sexta'; break;
+												case 6: $day = 'Sábado'; break;
+												case 7: $day = 'Domingo';  break;
+											}
+								    		$col_1 = $col_4 = $col_5 = '';
+								    		$col_2 = $day;
+								    		$col_3 = $row->classroom;
 								    	break;
 								    	case 'users':
 								    		$col_1 = '<a href="'.SERVER.'profile?id='.$row->id_use.'" class="button is-link is-small"><i class="fas fa-pencil-alt"></i></a>';

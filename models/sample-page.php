@@ -74,7 +74,7 @@
 		<?php
 			switch($link){
 				case 'change': case 'ops': break;
-				case 'classroom': case 'historic': case 'schedule-grid': case 'reserve': 
+				case 'classroom': case 'historic': case 'schedule-grid':
 					echo $Navegation->HeroMessage().'<hr/>';
 					echo $Pages->LoadSuperTablePage();
 				break;
@@ -554,7 +554,93 @@
 					echo $Navegation->HeroMessage().'<hr/>';
 				break;
 				case 'employees': case 'students': case 'teachers': case 'directors' : case 'coordinators': 
-					$Pages->LoadArticlePage();
+					echo $Navegation->HeroMessage().'<hr/>';
+					echo $Pages->LoadArticlePage();
+				break;
+
+				case 'reserve':
+					echo $Navegation->HeroMessage().'<hr/>';
+					?>
+					<section class="info-tiles">
+                    <form action="" method="post">
+                        <div class="columns">
+                            <div class="column">
+                                <p class="title is-small">Dados da Reserva</p>
+                                <div class="columns">
+                                    <div class="column">
+                                        <div class="field">
+		                                    <label class="label">Dia da Semana</label>
+		                                    <div class="control has-icons-left">
+		                                        <div class="select is-hovered is-link">
+		                                            <select name="day_class">
+		                                                <option value="1">Segunda</option>
+		                                                <option value="2">Terça</option>
+		                                                <option value="3">Quarta</option>
+		                                                <option value="4">Quinta</option>
+		                                                <option value="5">Sexta</option>
+		                                                <option value="6">Sábado</option>
+		                                            </select>
+		                                        </div>
+		                                        <span class="icon is-small is-left"><i class="fas fa-day"></i></span>
+		                                    </div>
+                                        </div>
+                                    </div>
+                                   	<div class="column">
+                                        <div class="field">
+		                                    <label class="label">Sala</label>
+		                                    <div class="control has-icons-left">
+		                                        <div class="select is-hovered is-link">
+		                                            <select name="classroom">
+		                                                <option value="Laboratório 1">Laboratório 1</option>
+		                                                <option value="Laboratório 2">Laboratório 2</option>
+		                                                <option value="Laboratório Multiuso 1">Laboratório Multiuso 1</option>
+		                                                <option value="Laboratório Multiuso 2">Laboratório Multiuso 2</option>
+		                                                <option value="Laboratório Segurança do Trabalho">Laboratório Segurança do Trabalho</option>
+		                                                <option value="Biblioteca">Biblioteca</option>
+		                                                <option value="Auditório">Auditório</option>
+		                                            </select>
+		                                        </div>
+		                                        <span class="icon is-small is-left"><i class="fas fa-day"></i></span>
+		                                    </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="columns">
+                                    <div class="column">
+                                    	<label class="label">Horário Inicial</label>
+                                        <div class="field">
+							                <div class="control has-icons-left">
+							                  	<input class="input is-large" type="time" name="time_start" placeholder="" autofocus="">
+							                  	<span class="icon is-small is-left"><i class="fas fa-clock"></i></span>
+							                </div>
+						              	</div>
+                                    </div>
+                                    <div class="column">
+                                    	<label class="label">Horário Final</label>
+                                        <div class="field">
+							                <div class="control has-icons-left">
+							                  	<input class="input is-large" type="time" name="time_start" placeholder="" autofocus="">
+							                  	<span class="icon is-small is-left"><i class="fas fa-clock"></i></span>
+							                </div>
+						              	</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="column">
+                                <?php $Pages->LoadTablePage($link); ?>
+                            </div>
+                        </div>
+                        <div class="columns">
+                            <div class="column">
+                                <input class="button is-block is-success is-large is-fullwidth" type="submit" name="<?php echo $type_button; ?>" value="Salvar" />
+                            </div>
+                            <div class="column">
+                                <input class="button is-block is-danger is-large is-fullwidth" type="button" name="cancel" value="Cancelar" />
+                            </div>
+                        </div>
+                    </form>
+                </section>
+					<?php
 				break;
 				default:
 				break;
@@ -646,6 +732,29 @@
 							echo 'Um erro aconteceu.</br>'; exit;
 						}
 				}
+				break;
+				case 'reserve':
+					if(isset($_POST['save'])){
+						$day_class = isset($_POST['day_class']) ? $_POST['day_class'] : '';
+						$classroom = isset($_POST['classroom']) ? $_POST['classroom'] : '';
+						#$time_start = isset($_POST['time_start']) ? $_POST['time_start'] : '';
+						#$time_end = isset($_POST['time_end']) ? $_POST['time_end'] : '';
+
+						$stmt = $PDO->prepare("
+			          		INSERT INTO reserve (day_class, classroom) 
+			          		VALUES (:day_class, :classroom)");
+			          	
+						$stmt->bindParam(':day_class', $day_class, PDO::PARAM_STR);
+			          	$stmt->bindParam(':classroom', $classroom, PDO::PARAM_STR);
+			          	#$stmt->bindParam(':time_start', $time_start, PDO::PARAM_STR);
+			          	#$stmt->bindParam(':time_end', $time_end, PDO::PARAM_STR);		          	
+			          	$result = $stmt->execute();
+			          	if ($result){
+			          		echo 'Reserva salva com sucesso.';
+			          	} else{
+			          		print_r($stmt->errorInfo());
+			          	}
+					}
 				break;
 			}
 		?>
