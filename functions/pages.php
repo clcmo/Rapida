@@ -584,7 +584,6 @@
 								  			</div>
 								  			</div>
 								  		</div>';
-								  	include('models/sample-page.php');
 								}
 						break;
 						default:

@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1:3306
--- Generation Time: 11-Jun-2019 às 23:13
+-- Generation Time: 12-Jun-2019 às 23:05
 -- Versão do servidor: 5.7.19
 -- PHP Version: 7.1.9
 
@@ -194,6 +194,34 @@ CREATE TABLE IF NOT EXISTS `parents` (
   PRIMARY KEY (`id_par`),
   KEY `fk_par_stu` (`id_stu`)
 ) ENGINE=MyISAM DEFAULT CHARSET=latin1;
+
+-- --------------------------------------------------------
+
+--
+-- Estrutura da tabela `reserve`
+--
+
+DROP TABLE IF EXISTS `reserve`;
+CREATE TABLE IF NOT EXISTS `reserve` (
+  `id_res` int(11) NOT NULL AUTO_INCREMENT,
+  `classroom` varchar(255) NOT NULL,
+  `day_class` int(11) NOT NULL,
+  `time_start` time NOT NULL DEFAULT '13:00:00',
+  `time_end` time NOT NULL DEFAULT '18:00:00',
+  PRIMARY KEY (`id_res`)
+) ENGINE=InnoDB AUTO_INCREMENT=7 DEFAULT CHARSET=latin1;
+
+--
+-- Extraindo dados da tabela `reserve`
+--
+
+INSERT INTO `reserve` (`id_res`, `classroom`, `day_class`, `time_start`, `time_end`) VALUES
+(1, 'Laboratório 1', 5, '13:00:00', '18:00:00'),
+(2, 'Laboratório 2', 5, '13:00:00', '18:00:00'),
+(3, 'Biblioteca', 2, '13:00:00', '18:00:00'),
+(4, 'Auditório', 2, '13:00:00', '18:00:00'),
+(5, 'Laboratório Segurança do Trabalho', 3, '13:00:00', '18:00:00'),
+(6, 'Laboratório Multiuso 1', 4, '13:00:00', '18:00:00');
 
 -- --------------------------------------------------------
 

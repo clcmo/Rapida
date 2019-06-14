@@ -60,6 +60,6 @@
 	define('AUTHOR',     'Camila L. Oliveira');
     define('AUTHOR_URL', 'http://projetos.camilaloliveira.com/');
     $footer = (!$Login->IsLogged()) ? '' : '<p/>';
-    define('FOOTER',     'Copyright &copy; '.YEAR.'&nbsp;<a href="https://etecdebarueri.com.br" class="text-bold" target="_blank">Etec de Barueri</a>.'.$footer.'&nbsp;Design de <a href="'.AUTHOR_URL.'" class="text-bold" target="_blank">Camila L. Oliveira</a>.'.$footer.'&nbsp;Todos os direitos reservados.');
+    define('FOOTER',     'Copyright &copy; '.YEAR.'&nbsp;<a href="https://etecdebarueri.com.br" class="text-bold" target="_blank">Etec de Barueri</a>.'.$footer.'&nbsp;Design de&nbsp;<a href="'.AUTHOR_URL.'" class="text-bold" target="_blank">Camila L. Oliveira</a>.'.$footer.'&nbsp;Todos os direitos reservados.');
 
     
