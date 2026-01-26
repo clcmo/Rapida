@@ -618,6 +618,7 @@ erDiagram
 ## Índices Importantes
 
 ### Performance Crítica
+
 - `users`: (email), (cpf), (role, is_active)
 - `students`: (registration_number), (status)
 - `enrollments`: (student_id, class_group_id, status)
@@ -627,6 +628,7 @@ erDiagram
 - `observations`: (student_id, observation_date, status)
 
 ### Constraints Únicos
+
 - `users`: email, cpf
 - `students`: registration_number
 - `teachers`: registration_number

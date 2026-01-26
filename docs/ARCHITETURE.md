@@ -21,7 +21,7 @@ O Rapida é um sistema educacional distribuído construído com arquitetura de m
 
 **Estrutura:**
 
-```
+```txt
 mobile-app/
 ├── src/
 │   ├── screens/          # Telas da aplicação
@@ -58,7 +58,7 @@ mobile-app/
 
 **Estrutura:**
 
-```
+```txt
 backend-api/
 ├── app/
 │   ├── Models/              # Eloquent Models
@@ -83,7 +83,7 @@ backend-api/
 
 **Fluxo de Requisição:**
 
-```
+```txt
 Request → Middleware → Controller → Request Validation → 
 Service → Repository → Model → Database → 
 Model → Repository → Service → Resource → Response
@@ -104,7 +104,7 @@ Model → Repository → Service → Resource → Response
 
 **Estrutura:**
 
-```
+```txt
 ml-service/
 ├── app/
 │   ├── api/                # Endpoints da API

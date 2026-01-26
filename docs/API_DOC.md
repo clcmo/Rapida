@@ -2,7 +2,7 @@
 
 ## Base URL
 
-```
+```bash
 http://localhost/api/v1
 ```
 
@@ -12,7 +12,7 @@ Todas as rotas (exceto login e registro) requerem autenticação via JWT Token.
 
 ### Headers Necessários
 
-```
+```bash
 Authorization: Bearer {token}
 Content-Type: application/json
 Accept: application/json
@@ -931,7 +931,7 @@ Todas as listagens retornam dados paginados:
 
 A maioria dos endpoints suporta parâmetros de busca:
 
-```
+```bash
 GET /students?search=João&status=active&page=1&per_page=20
 GET /assessments?class_discipline_id=5&type=exam&assessment_date[gte]=2024-03-01
 ```
