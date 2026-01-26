@@ -1,0 +1,31 @@
+erDiagram
+    user ||--o{ student : "has"
+    user ||--o{ responsible : "has"
+    user ||--o{ teacher : "has"
+
+    student }o--o{ responsible : "linked"
+
+    student }o--|| enrollment : "enrolled"
+    class_group ||--o{ enrollment : "contains"
+
+    class_group ||--o{ class_discipline : "offers"
+    discipline ||--o{ class_discipline : "included"
+    teacher ||--o{ class_discipline : "teaches"
+
+    discipline ||--o{ syllabus : "has"
+    teacher ||--o{ syllabus : "writes"
+
+    class_discipline ||--o{ lesson : "has"
+    class_discipline ||--o{ assessment : "has"
+
+    assessment ||--o{ grade : "produces"
+    student ||--o{ grade : "receives"
+
+    student ||--o{ observation : "has"
+    teacher ||--o{ observation : "writes"
+
+    student ||--o{ warning : "receives"
+    student ||--o{ suspension : "receives"
+
+    school_event ||--o{ class_event : "targets"
+    class_group ||--o{ class_event : "receives"
