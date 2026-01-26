@@ -1,7 +1,7 @@
 # the composer package lock file and install directory
-/composer.lock
-/vendor/
-/laravel/
+backend-api/composer.lock
+/backend-api/vendor/
+/backend-api/laravel/
 # the npm package lock file and install directory
 /package-lock.json
 /node_modules/
