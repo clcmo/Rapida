@@ -1,26 +1,29 @@
 # the composer package lock file and install directory
-# Commit your application's lock file http://getcomposer.org/doc/01-basic-usage.md#composer-lock-the-lock-file
-# You may choose to ignore a library lock file http://getcomposer.org/doc/02-libraries.md#lock-file
-# /composer.lock
-/fuel/vendor
-
-#the page
-tests.php
-sidebar.php
-courses-disciplines.php
-# the fuelphp document
-#/docs/
-/tests/
-
-# you may install these packages with `oil package`.
-# http://fuelphp.com/docs/packages/oil/package.html
-# /fuel/packages/auth/
-# /fuel/packages/email/
-# /fuel/packages/oil/
-# /fuel/packages/orm/
-# /fuel/packages/parser/
-
-# dynamically generated files
-/fuel/app/logs/*/*/*
-/fuel/app/cache/*/*
-/fuel/app/config/crypt.php
+/composer.lock
+/vendor/
+# the npm package lock file and install directory
+/package-lock.json
+/node_modules/
+/yarn.lock
+# the next.js build output
+/.next/
+/out/
+# local env files
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+# log files
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+# next.js cache
+.next/cache/
+# vercel directory
+.vercel/
+# misc
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
