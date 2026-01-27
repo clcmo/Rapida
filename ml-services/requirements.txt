@@ -29,7 +29,7 @@ pickle5==0.0.12
 
 # PDF Generation
 reportlab==4.0.9
-weasyprint==60.2
+weasyprint==68.0
 pypdf==4.0.1
 
 # Excel Support
