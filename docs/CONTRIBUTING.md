@@ -1,1 +1,0 @@
-# Recomendações dos usuários

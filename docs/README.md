@@ -1,6 +1,10 @@
 # Rápida: Sistema de Gerenciamento Escolar (EduSystem)
 
-
+[![GitHub license](https://img.shields.io/github/license/clcmo/rapida?style=for-the-badge)](https://github.com/clcmo/rapida)
+[![GitHub stars](https://img.shields.io/github/stars/clcmo/rapida?style=for-the-badge)](https://github.com/clcmo/rapida/stargazers)
+[![GitHub forks](https://img.shields.io/github/forks/clcmo/rapida?style=for-the-badge)](https://github.com/clcmo/rapida/network)
+[![GitHub issues](https://img.shields.io/github/issues/clcmo/rapida?style=for-the-badge)](https://github.com/clcmo/rapida/issues)
+[![GitHub donate](https://img.shields.io/github/sponsors/clcmo?color=pink&style=for-the-badge)](https://github.com/sponsors/clcmo)
 
 ## 📋 Visão Geral
 
