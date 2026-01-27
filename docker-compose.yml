@@ -1,0 +1,226 @@
+version: '3.8'
+
+services:
+  # ===========================================
+  # NGINX - Reverse Proxy
+  # ===========================================
+  nginx:
+    image: nginx:alpine
+    container_name: rapida-nginx
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./docker/nginx/nginx.conf:/etc/nginx/nginx.conf
+      - ./docker/nginx/conf.d:/etc/nginx/conf.d
+      - ./backend-api/public:/var/www/api/public
+    depends_on:
+      - api
+      - ml-service
+    networks:
+      - rapida-network
+    restart: unless-stopped
+
+  # ===========================================
+  # LARAVEL API - Backend Principal
+  # ===========================================
+  api:
+    build:
+      context: ./backend-api
+      dockerfile: ../docker/php/Dockerfile
+    container_name: rapida-api
+    working_dir: /var/www/api
+    volumes:
+      - ./backend-api:/var/www/api
+      - ./docker/php/php.ini:/usr/local/etc/php/conf.d/custom.ini
+    environment:
+      - APP_ENV=local
+      - APP_DEBUG=true
+      - DB_CONNECTION=pgsql
+      - DB_HOST=postgres
+      - DB_PORT=5432
+      - DB_DATABASE=rapida
+      - DB_USERNAME=rapida_user
+      - DB_PASSWORD=rapida_pass
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+      - ML_SERVICE_URL=http://ml-service:8001
+    depends_on:
+      - postgres
+      - redis
+    networks:
+      - rapida-network
+    restart: unless-stopped
+    command: php-fpm
+
+  # ===========================================
+  # PYTHON ML SERVICE - Machine Learning
+  # ===========================================
+  ml-service:
+    build:
+      context: ./ml-service
+      dockerfile: ../docker/python/Dockerfile
+    container_name: rapida-ml
+    working_dir: /app
+    volumes:
+      - ./ml-service:/app
+      - ml-models:/app/models
+      - ml-reports:/app/reports
+    environment:
+      - PYTHONUNBUFFERED=1
+      - DATABASE_URL=postgresql://rapida_user:rapida_pass@postgres:5432/rapida
+      - REDIS_URL=redis://redis:6379/1
+      - API_BASE_URL=http://api:9000
+    depends_on:
+      - postgres
+      - redis
+    networks:
+      - rapida-network
+    restart: unless-stopped
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8001 --reload
+
+  # ===========================================
+  # CELERY WORKER - Tarefas Assíncronas (Python)
+  # ===========================================
+  celery-worker:
+    build:
+      context: ./ml-service
+      dockerfile: ../docker/python/Dockerfile
+    container_name: rapida-celery-worker
+    working_dir: /app
+    volumes:
+      - ./ml-service:/app
+      - ml-models:/app/models
+      - ml-reports:/app/reports
+    environment:
+      - PYTHONUNBUFFERED=1
+      - DATABASE_URL=postgresql://rapida_user:rapida_pass@postgres:5432/rapida
+      - REDIS_URL=redis://redis:6379/1
+    depends_on:
+      - redis
+      - postgres
+    networks:
+      - rapida-network
+    restart: unless-stopped
+    command: celery -A app.celery_app worker --loglevel=info
+
+  # ===========================================
+  # CELERY BEAT - Agendador de Tarefas
+  # ===========================================
+  celery-beat:
+    build:
+      context: ./ml-service
+      dockerfile: ../docker/python/Dockerfile
+    container_name: rapida-celery-beat
+    working_dir: /app
+    volumes:
+      - ./ml-service:/app
+    environment:
+      - PYTHONUNBUFFERED=1
+      - REDIS_URL=redis://redis:6379/1
+    depends_on:
+      - redis
+    networks:
+      - rapida-network
+    restart: unless-stopped
+    command: celery -A app.celery_app beat --loglevel=info
+
+  # ===========================================
+  # POSTGRESQL - Banco de Dados
+  # ===========================================
+  postgres:
+    image: postgres:16-alpine
+    container_name: rapida-postgres
+    environment:
+      - POSTGRES_DB=rapida
+      - POSTGRES_USER=rapida_user
+      - POSTGRES_PASSWORD=rapida_pass
+      - POSTGRES_INITDB_ARGS=--encoding=UTF-8 --lc-collate=C --lc-ctype=C
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      - ./docker/postgres/init.sql:/docker-entrypoint-initdb.d/init.sql
+    ports:
+      - "5432:5432"
+    networks:
+      - rapida-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U rapida_user -d rapida"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ===========================================
+  # REDIS - Cache e Filas
+  # ===========================================
+  redis:
+    image: redis:7-alpine
+    container_name: rapida-redis
+    command: redis-server --appendonly yes --requirepass rapida_redis_pass
+    volumes:
+      - redis-data:/data
+    ports:
+      - "6379:6379"
+    networks:
+      - rapida-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "redis-cli", "--raw", "incr", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ===========================================
+  # PGADMIN - Gerenciamento do PostgreSQL
+  # ===========================================
+  pgadmin:
+    image: dpage/pgadmin4:latest
+    container_name: rapida-pgadmin
+    environment:
+      - PGADMIN_DEFAULT_EMAIL=admin@rapida.com
+      - PGADMIN_DEFAULT_PASSWORD=admin123
+      - PGADMIN_CONFIG_SERVER_MODE=False
+    volumes:
+      - pgadmin-data:/var/lib/pgadmin
+    ports:
+      - "5050:80"
+    networks:
+      - rapida-network
+    restart: unless-stopped
+    depends_on:
+      - postgres
+
+  # ===========================================
+  # MAILHOG - Servidor de Email de Desenvolvimento
+  # ===========================================
+  mailhog:
+    image: mailhog/mailhog:latest
+    container_name: rapida-mailhog
+    ports:
+      - "1025:1025"  # SMTP
+      - "8025:8025"  # Web UI
+    networks:
+      - rapida-network
+    restart: unless-stopped
+
+# ===========================================
+# VOLUMES
+# ===========================================
+volumes:
+  postgres-data:
+    driver: local
+  redis-data:
+    driver: local
+  pgadmin-data:
+    driver: local
+  ml-models:
+    driver: local
+  ml-reports:
+    driver: local
+
+# ===========================================
+# NETWORKS
+# ===========================================
+networks:
+  rapida-network:
+    driver: bridge
