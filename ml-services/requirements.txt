@@ -43,7 +43,7 @@ plotly==5.18.0
 
 # HTTP Client
 httpx==0.26.0
-requests==2.31.0
+requests==2.33.0
 
 # Environment & Config
 python-dotenv==1.0.1
